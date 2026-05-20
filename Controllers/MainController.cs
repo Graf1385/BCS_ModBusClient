@@ -25,10 +25,11 @@ namespace BCS_ModBusClient.Controllers
             _service = service;
 
             // View → Controller
-            _view.ConnectClicked      += OnConnectClicked;
-            _view.AddDeviceClicked    += OnAddDeviceClicked;
-            _view.EditDeviceClicked   += OnEditDeviceClicked;
-            _view.RemoveDeviceClicked += OnRemoveDeviceClicked;
+            _view.ConnectClicked        += OnConnectClicked;
+            _view.DevicesButtonClicked  += OnDevicesButtonClicked;
+            _view.AddDeviceClicked      += OnAddDeviceClicked;
+            _view.EditDeviceClicked     += OnEditDeviceClicked;
+            _view.RemoveDeviceClicked   += OnRemoveDeviceClicked;
 
             // Model → Controller → View
             _service.DataReceived  += OnDataReceived;
@@ -78,6 +79,11 @@ namespace BCS_ModBusClient.Controllers
 
         // ── Обработчики событий View ─────────────────────────────────────────
 
+        private void OnDevicesButtonClicked(object sender, EventArgs e)
+        {
+            _view.OpenDeviceListWindow(_devices);
+        }
+
         private void OnConnectClicked(object sender, EventArgs e)
         {
             if (_service.IsConnected)
@@ -113,6 +119,7 @@ namespace BCS_ModBusClient.Controllers
             _devices.Add(dev);
             _view.AddDeviceTab(dev);
             _service.SetDevices(_devices);
+            _view.RefreshDeviceList(_devices);
         }
 
         private void OnEditDeviceClicked(object sender, EventArgs e)
@@ -126,6 +133,7 @@ namespace BCS_ModBusClient.Controllers
             _devices[idx] = updated;
             _view.RenameDeviceTab(idx, updated.Name);
             _service.SetDevices(_devices);
+            _view.RefreshDeviceList(_devices);
         }
 
         private void OnRemoveDeviceClicked(object sender, EventArgs e)
@@ -138,6 +146,7 @@ namespace BCS_ModBusClient.Controllers
             _devices.RemoveAt(idx);
             _view.RemoveDeviceTab(idx);
             _service.SetDevices(_devices);
+            _view.RefreshDeviceList(_devices);
         }
 
         // ── Обработчики событий Model ────────────────────────────────────────

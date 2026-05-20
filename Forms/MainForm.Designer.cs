@@ -9,7 +9,9 @@ namespace BCS_ModBusClient.Views
         private MenuStrip _menuStrip;
         private ToolStrip _toolStrip;
         private ToolStripButton _btnConnect;
+        private ToolStripButton _btnDevices;
         private ToolStripSeparator _toolSep1;
+        private ToolStripSeparator _toolSep2;
         private ToolStripLabel _lblInterval;
         private ToolStripTextBox _txtPollInterval;
         private TabControl _tabCharts;
@@ -33,37 +35,34 @@ namespace BCS_ModBusClient.Views
             _statusStrip = new StatusStrip();
 
             _btnConnect      = new ToolStripButton();
+            _btnDevices      = new ToolStripButton();
             _toolSep1        = new ToolStripSeparator();
+            _toolSep2        = new ToolStripSeparator();
             _lblInterval     = new ToolStripLabel();
             _txtPollInterval = new ToolStripTextBox();
 
             _lblStatus    = new ToolStripStatusLabel();
             _lblPollStats = new ToolStripStatusLabel();
 
-            // ── Menu ──────────────────────────────────────────────────────────
-            var menuFile       = new ToolStripMenuItem("Файл");
-            var menuDevices    = new ToolStripMenuItem("Устройства");
-            var menuHelp       = new ToolStripMenuItem("Справка");
-            var miExit         = new ToolStripMenuItem("Выход");
-            var miAddDevice    = new ToolStripMenuItem("Добавить устройство...");
-            var miEditDevice   = new ToolStripMenuItem("Редактировать текущее...");
-            var miRemoveDevice = new ToolStripMenuItem("Удалить текущее");
-            var miAbout        = new ToolStripMenuItem("О программе");
+            // ── Menu (только Файл и Справка) ─────────────────────────────────
+            var menuFile    = new ToolStripMenuItem("Файл");
+            var menuHelp    = new ToolStripMenuItem("Справка");
+            var miExit      = new ToolStripMenuItem("Выход");
+            var miAbout     = new ToolStripMenuItem("О программе");
 
-            miExit.Click         += (s, e) => Close();
-            miAddDevice.Click    += (s, e) => AddDevice();
-            miEditDevice.Click   += (s, e) => EditSelectedDevice();
-            miRemoveDevice.Click += (s, e) => RemoveSelectedDevice();
-            miAbout.Click        += (s, e) => ShowAbout();
+            miExit.Click  += (s, e) => Close();
+            miAbout.Click += (s, e) => ShowAbout();
 
             menuFile.DropDownItems.Add(miExit);
-            menuDevices.DropDownItems.AddRange(new ToolStripItem[] { miAddDevice, miEditDevice, miRemoveDevice });
             menuHelp.DropDownItems.Add(miAbout);
-            _menuStrip.Items.AddRange(new ToolStripItem[] { menuFile, menuDevices, menuHelp });
+            _menuStrip.Items.AddRange(new ToolStripItem[] { menuFile, menuHelp });
 
             // ── ToolStrip ─────────────────────────────────────────────────────
             _btnConnect.Text   = "Подключить";
             _btnConnect.Click += (s, e) => ToggleConnection();
+
+            _btnDevices.Text   = "Устройства";
+            _btnDevices.Click += (s, e) => DevicesButtonClicked?.Invoke(this, System.EventArgs.Empty);
 
             _lblInterval.Text      = "  Опрос (мс):";
             _txtPollInterval.Text  = "1000";
@@ -72,7 +71,7 @@ namespace BCS_ModBusClient.Views
 
             _toolStrip.Items.AddRange(new ToolStripItem[]
             {
-                _btnConnect, _toolSep1, _lblInterval, _txtPollInterval
+                _btnConnect, _toolSep1, _btnDevices, _toolSep2, _lblInterval, _txtPollInterval
             });
 
             // ── TabControl — на всё окно ──────────────────────────────────────
@@ -91,7 +90,6 @@ namespace BCS_ModBusClient.Views
             MinimumSize   = new System.Drawing.Size(800, 500);
             MainMenuStrip = _menuStrip;
 
-            // Fill-контрол добавляется первым — до Top/Bottom полос
             Controls.Add(_tabCharts);
             Controls.Add(_toolStrip);
             Controls.Add(_menuStrip);

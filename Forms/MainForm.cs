@@ -20,6 +20,7 @@ namespace BCS_ModBusClient.Views
     {
         // ── IMainView: события ────────────────────────────────────────────────
         public event EventHandler ConnectClicked;
+        public event EventHandler DevicesButtonClicked;
         public event EventHandler AddDeviceClicked;
         public event EventHandler EditDeviceClicked;
         public event EventHandler RemoveDeviceClicked;
@@ -61,8 +62,9 @@ namespace BCS_ModBusClient.Views
 
         public int SelectedTabIndex => _tabCharts.SelectedIndex;
 
-        // ── Внутреннее состояние View (графики) ───────────────────────────────
+        // ── Внутреннее состояние View ─────────────────────────────────────────
 
+        private DeviceListForm _deviceListForm;
         private readonly Dictionary<byte, ChartEntry> _charts = new Dictionary<byte, ChartEntry>();
         private readonly System.Windows.Forms.Timer _refreshTimer;
         private const int MaxPoints = 300;
@@ -89,6 +91,13 @@ namespace BCS_ModBusClient.Views
             _refreshTimer         = new System.Windows.Forms.Timer { Interval = 500 };
             _refreshTimer.Tick   += (s, e) => RefreshAllCharts();
             _refreshTimer.Start();
+
+            // Синхронизация: вкладка → строка в DeviceListForm
+            _tabCharts.SelectedIndexChanged += (s, e) =>
+            {
+                if (_deviceListForm != null && !_deviceListForm.IsDisposed && _deviceListForm.Visible)
+                    _deviceListForm.SelectItem(_tabCharts.SelectedIndex);
+            };
         }
 
         // ── IMainView: операции с вкладками / графиками ───────────────────────
@@ -172,6 +181,48 @@ namespace BCS_ModBusClient.Views
                 if (points.Count > MaxPoints)
                     points.RemoveAt(0);
             }
+        }
+
+        // ── IMainView: окно списка устройств ─────────────────────────────────
+
+        public void OpenDeviceListWindow(IReadOnlyList<DeviceConfig> devices)
+        {
+            EnsureDeviceListForm();
+            _deviceListForm.Populate(devices);
+            if (!_deviceListForm.Visible)
+            {
+                // Позиционируем рядом с правым краем главного окна
+                _deviceListForm.Location = new System.Drawing.Point(
+                    Right + 4, Top);
+                _deviceListForm.Show(this);
+            }
+            _deviceListForm.BringToFront();
+        }
+
+        public void RefreshDeviceList(IReadOnlyList<DeviceConfig> devices)
+        {
+            if (_deviceListForm != null && !_deviceListForm.IsDisposed && _deviceListForm.Visible)
+                _deviceListForm.Populate(devices);
+        }
+
+        private void EnsureDeviceListForm()
+        {
+            if (_deviceListForm != null && !_deviceListForm.IsDisposed) return;
+
+            _deviceListForm = new DeviceListForm();
+
+            // Синхронизация: строка → вкладка
+            _deviceListForm.SelectedIndexChanged += (s, e) =>
+            {
+                int idx = _deviceListForm.SelectedIndex;
+                if (idx >= 0 && idx < _tabCharts.TabPages.Count)
+                    _tabCharts.SelectedIndex = idx;
+            };
+
+            // Проксируем CRUD-события в Controller
+            _deviceListForm.AddClicked    += (s, e) => AddDeviceClicked?.Invoke(this, EventArgs.Empty);
+            _deviceListForm.EditClicked   += (s, e) => EditDeviceClicked?.Invoke(this, EventArgs.Empty);
+            _deviceListForm.RemoveClicked += (s, e) => RemoveDeviceClicked?.Invoke(this, EventArgs.Empty);
         }
 
         // ── IMainView: диалоги ────────────────────────────────────────────────

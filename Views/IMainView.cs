@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BCS_ModBusClient.Communication;
 using BCS_ModBusClient.Models;
 
@@ -12,30 +13,31 @@ namespace BCS_ModBusClient.Views
     {
         // ── События: действия пользователя → Controller ──────────────────────
         event EventHandler ConnectClicked;
+        event EventHandler DevicesButtonClicked;
         event EventHandler AddDeviceClicked;
         event EventHandler EditDeviceClicked;
         event EventHandler RemoveDeviceClicked;
 
         // ── Свойства ─────────────────────────────────────────────────────────
-        string StatusText      { set; }
-        string PollStatsText   { set; }
+        string StatusText        { set; }
+        string PollStatsText     { set; }
         string ConnectButtonText { set; }
 
-        /// <summary>Интервал опроса, отображаемый в тулбаре.</summary>
-        int PollIntervalMs { get; set; }
-
-        /// <summary>Индекс активной вкладки (выбранное устройство).</summary>
+        int PollIntervalMs   { get; set; }
         int SelectedTabIndex { get; }
 
         // ── Операции с вкладками / графиками ─────────────────────────────────
         void AddDeviceTab(DeviceConfig device);
         void RemoveDeviceTab(int index);
         void RenameDeviceTab(int index, string name);
-
-        /// <summary>
-        /// Добавляет точку на график устройства. Потокобезопасен.
-        /// </summary>
         void AppendPoint(byte slaveId, DateTime timestamp, int seriesIndex, double value);
+
+        // ── Окно списка устройств ─────────────────────────────────────────────
+        /// <summary>Открывает окно устройств и заполняет список.</summary>
+        void OpenDeviceListWindow(IReadOnlyList<DeviceConfig> devices);
+
+        /// <summary>Обновляет данные в окне, если оно уже открыто.</summary>
+        void RefreshDeviceList(IReadOnlyList<DeviceConfig> devices);
 
         // ── Диалоги (View владеет презентацией) ──────────────────────────────
         bool ShowConnectionDialog(

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>BCS_ModBusClient</AssemblyName>
+    <RootNamespace>BCS_ModBusClient</RootNamespace>
+    <LangVersion>8.0</LangVersion>
+    <PlatformTarget>x86</PlatformTarget>
+    <Platforms>x86</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- ModBus RTU master library -->
+    <PackageReference Include="NModbus" Version="3.0.81" />
+    <!-- Real-time charting for WinForms -->
+    <PackageReference Include="OxyPlot.WindowsForms" Version="2.1.2" />
+  </ItemGroup>
+
+</Project>
